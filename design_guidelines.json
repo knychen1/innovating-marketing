@@ -1,0 +1,81 @@
+{
+  "theme": "dark",
+  "archetype": "5",
+  "archetype_name": "Jewel & Luxury",
+  "colors": {
+    "background": "#050505",
+    "surface": "#121212",
+    "surface_glass": "rgba(10, 10, 10, 0.6)",
+    "primary": "#D4AF37",
+    "primary_hover": "#E5C158",
+    "secondary": "#F3E5AB",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#A3A3A3",
+    "border_subtle": "rgba(212, 175, 55, 0.2)",
+    "border_strong": "rgba(212, 175, 55, 0.6)"
+  },
+  "typography": {
+    "heading_font": "Playfair Display",
+    "body_font": "Outfit",
+    "h1": "text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#D4AF37]",
+    "h2": "text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-white",
+    "h3": "text-2xl sm:text-3xl font-medium text-white",
+    "body": "text-base lg:text-lg font-light leading-relaxed text-[#A3A3A3]",
+    "overline": "text-xs sm:text-sm uppercase tracking-[0.2em] text-[#D4AF37]"
+  },
+  "spacing_and_layout": {
+    "container_padding": "px-6 sm:px-12 lg:px-24",
+    "section_spacing": "py-24 sm:py-32",
+    "card_padding": "p-8 sm:p-12",
+    "grid_pattern": "symmetrical bento grid or column-based deco layouts with generous negative space",
+    "borders": "1px solid borders using border_subtle, occasionally paired with double-line borders to mimic Art Deco geometry."
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-[#D4AF37] text-[#050505] font-semibold tracking-wide uppercase px-8 py-4 hover:bg-[#E5C158] transition-all duration-300 rounded-none",
+      "secondary": "bg-transparent border border-[#D4AF37] text-[#D4AF37] font-semibold tracking-wide uppercase px-8 py-4 hover:bg-[#D4AF37]/10 transition-all duration-300 rounded-none"
+    },
+    "cards": {
+      "default": "bg-[#121212] border border-[#D4AF37]/20 rounded-none relative overflow-hidden",
+      "glass": "backdrop-blur-xl bg-black/60 border border-[#D4AF37]/20 rounded-none"
+    }
+  },
+  "media": [
+    {
+      "category": "hero_background",
+      "description": "Art deco dark black and gold luxury background pattern",
+      "url": "https://static.prod-images.emergentagent.com/jobs/4b6e1425-7639-4a34-9d6b-162c35ca7357/images/58a878b225e2e34b0f9f72660faaa8985b326fcf376a8d0eb7bce7f104699a14.png"
+    },
+    {
+      "category": "texture_accent",
+      "description": "Macro shot of gold foil on black, for card backgrounds or text clipping",
+      "url": "https://static.prod-images.emergentagent.com/jobs/4b6e1425-7639-4a34-9d6b-162c35ca7357/images/90c43a26a8d6884c9f54f8580bdce3ac5e7db43772eb593ccd4d6b1bf71ba1d3.png"
+    },
+    {
+      "category": "marco_photo",
+      "description": "Classy portrait of 40 year old man in black suit, dimly lit",
+      "url": "https://images.unsplash.com/photo-1710938728335-e6d35c8e6d7e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNTl8MHwxfHNlYXJjaHwyfHxoYW5kc29tZSUyMG1hbiUyMGluJTIwYmxhY2slMjBzdWl0JTIwcG9ydHJhaXQlMjA0MCUyMHllYXJzJTIwb2xkfGVufDB8fHx8MTc3NDg2NDIxMHww&ixlib=rb-4.1.0&q=85"
+    },
+    {
+      "category": "bar_interior",
+      "description": "Luxury dark cocktail bar interior for the location section",
+      "url": "https://images.pexels.com/photos/14882031/pexels-photo-14882031.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940"
+    }
+  ],
+  "features_and_instructions": {
+    "countdown_timer": "Implement a custom countdown timer ticking down to 'August 22, 2026 20:00:00'. Style with large numbers and gold borders.",
+    "google_maps": "Embed a Google Map iframe pointing to 'Soulmate Bar, Siebensterngasse 60, 1070 Wien'. Use CSS filter 'grayscale(100%) invert(100%) contrast(85%)' to make it fit the dark mode aesthetic.",
+    "rsvp_buttons": "Use native anchor tags formatted for WhatsApp. Confirm: href='https://wa.me/85265901808?text=I%20will%20attend%20Marco%27s%2040th%20birthday!'. Decline: href='https://wa.me/85265901808?text=Unfortunately%2C%20I%20cannot%20make%20it%20to%20Marco%27s%2040th%20birthday.'",
+    "animations": "Use framer-motion to add fade-up animations on scroll. Add subtle scale/parallax effects to the images.",
+    "layout_details": "Break away from standard rounded borders. Use 'rounded-none' and sharp corners to reflect Art Deco aesthetics. Include a section for Dress Code with a bold visual cue.",
+    "icons": "Use 'lucide-react' with a stroke width of 1 or 1.5 to keep them elegant and fine."
+  },
+  "testing": {
+    "required_attributes": [
+      "data-testid='countdown-timer'",
+      "data-testid='rsvp-confirm'",
+      "data-testid='rsvp-decline'",
+      "data-testid='location-map'"
+    ]
+  }
+}
