@@ -402,7 +402,7 @@ function App() {
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <a
                   data-testid="rsvp-confirm"
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("I will attend Marco's 40th birthday!")}`}
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("I'll be there")}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-gold w-full sm:w-auto"
@@ -412,7 +412,7 @@ function App() {
                 </a>
                 <a
                   data-testid="rsvp-decline"
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Unfortunately, I cannot make it to Marco's 40th birthday.")}`}
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Can't make it")}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-outline w-full sm:w-auto"
