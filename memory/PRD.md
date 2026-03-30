@@ -1,50 +1,41 @@
-# Marco's 40th Birthday Invitation Landing Page
+# Marco's 40th Birthday Invitation - PRD
 
-## Original Problem Statement
-Create a professional, classy, modern landing page for Marco's 40th birthday invitation with black and gold Art Deco design.
+## Problem Statement
+Create a landing page for Marco's 40th birthday invitation. Style: professional, simple, classy, modern, black and gold only (#C9A227). Features include Google Maps integration, RSVP via WhatsApp, countdown timer, Marco's photo, and a "Share your Memories" photo/video gallery with upload/download, admin deletion, and optional text descriptions on hover.
 
-## User Personas
-- **Invitees**: Friends and family receiving the invitation link
+## Tech Stack
+- Frontend: React + Tailwind CSS + Lucide React icons
+- Backend: FastAPI + Motor (async MongoDB driver)
+- Database: MongoDB
+- Media Storage: Base64 in MongoDB
 
-## Core Requirements
-- Black and gold only design
-- Professional, simple, classy, modern aesthetic
-- Art Deco inspired styling
+## Architecture
+- `/app/frontend/src/App.js` — Single-page React app with all sections
+- `/app/frontend/src/App.css` — Art Deco black/gold theme styling
+- `/app/backend/server.py` — FastAPI with /api prefix routes
 
-## Features Implemented (March 30, 2026)
+## Key API Endpoints
+- `GET /api/memories` — Fetch all uploaded media
+- `POST /api/memories/upload` — Upload photo/video with optional description (multipart form)
+- `DELETE /api/memories/{photo_id}?password=marco40` — Admin delete
 
-### ✅ Hero Section
-- "THE LEGENDARY FORTY" with gold shimmer animation
-- "Celebrating Marco's 40th Birthday"
-- Art Deco geometric background pattern
+## DB Schema (memory_photos collection)
+```
+{id, filename, content_type, data (base64), description (optional), uploaded_by, uploaded_at}
+```
 
-### ✅ Countdown Timer
-- Live countdown to August 22, 2026 at 8 PM
-- Days, Hours, Minutes, Seconds display
-- Art Deco styled number cards
+## Implemented Features (All Complete)
+- [x] Hero section with countdown timer to Aug 22, 2026
+- [x] Marco's photo with grayscale-to-color hover effect
+- [x] Event details (date, time, dress code)
+- [x] WhatsApp RSVP buttons (prefilled "I'll be there" / "Can't make it")
+- [x] Google Maps embed for Soulmate Bar, Vienna
+- [x] "Share Your Memories" photo/video gallery
+- [x] Upload with optional text descriptions
+- [x] Description display on hover (gallery grid) and in lightbox
+- [x] Download individual photos and "Download All"
+- [x] Admin delete with password protection (marco40)
+- [x] Art Deco black & gold theme throughout
 
-### ✅ Marco's Photo Section
-- User's uploaded photo with elegant gold frame
-- Grayscale to color hover effect
-- Event details: Date, Time, Dress Code
-
-### ✅ Location Section
-- Embedded Google Maps (dark mode styled)
-- Address: Siebensterngasse 60, 1070 Wien
-- "Visit Soulmate Bar" button → soulmatebar.com
-- "Get Directions" button → Google Maps directions
-
-### ✅ RSVP Section
-- WhatsApp integration: +852 6590 1808
-- "I'll Be There" button with prefilled confirm message
-- "Can't Make It" button with prefilled decline message
-
-## Technical Stack
-- React (Frontend only - no backend needed)
-- Tailwind CSS
-- Google Fonts: Playfair Display, Outfit
-
-## Next Actions / Backlog
-- P2: Add smooth scroll navigation
-- P2: Add guest book/message section
-- P3: Add background music option
+## Backlog
+- P2: Refactor media storage from Base64/MongoDB to file system (16MB document limit risk)
