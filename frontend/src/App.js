@@ -1,6 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "@/App.css";
-import { MapPin, Calendar, Clock, Shirt, ExternalLink, MessageCircle, X, Check } from "lucide-react";
+import { MapPin, Calendar, Clock, Shirt, ExternalLink, MessageCircle, X, Check, Camera, Download, Upload, ChevronDown, Loader2 } from "lucide-react";
+import axios from "axios";
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 // Marco's photo from user upload
 const MARCO_PHOTO = "https://customer-assets.emergentagent.com/job_refined-birthday/artifacts/rxoxu2ph_WhatsApp%20Image%202026-03-30%20at%2011.42.04%E2%80%AFAM.jpeg";
@@ -79,6 +83,199 @@ const DecoFrame = ({ children }) => (
   </div>
 );
 
+// Memory Gallery Component
+const MemoryGallery = () => {
+  const [photos, setPhotos] = useState([]);
+  const [uploading, setUploading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const fetchPhotos = async () => {
+    try {
+      const response = await axios.get(`${API}/memories`);
+      setPhotos(response.data);
+    } catch (error) {
+      console.error("Error fetching photos:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPhotos();
+  }, []);
+
+  const handleUpload = async (event) => {
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    setUploading(true);
+    
+    for (const file of files) {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("uploaded_by", "Guest");
+
+      try {
+        await axios.post(`${API}/memories/upload`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+      } catch (error) {
+        console.error("Error uploading photo:", error);
+        alert(`Failed to upload ${file.name}. Please try again.`);
+      }
+    }
+
+    setUploading(false);
+    fetchPhotos();
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleDownload = (photo) => {
+    const link = document.createElement("a");
+    link.href = `data:${photo.content_type};base64,${photo.data}`;
+    link.download = photo.filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const downloadAll = () => {
+    photos.forEach((photo, index) => {
+      setTimeout(() => handleDownload(photo), index * 200);
+    });
+  };
+
+  return (
+    <section id="memories" className="py-24 sm:py-32 bg-[#0a0a0a] relative">
+      <div className="max-w-6xl mx-auto px-6">
+        <DecoFrame>
+          <div className="text-center mb-12">
+            <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#C9A227] mb-4">Capture The Moment</p>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white mb-4">Share Your Memories</h2>
+            <p className="text-[#A3A3A3] text-base sm:text-lg max-w-2xl mx-auto">
+              After the party you are very welcome to share your memories with everyone else
+            </p>
+          </div>
+
+          {/* Upload Section */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleUpload}
+              accept="image/jpeg,image/png,image/gif,image/webp"
+              multiple
+              className="hidden"
+              data-testid="memory-upload-input"
+            />
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploading}
+              className="btn-gold"
+              data-testid="memory-upload-btn"
+            >
+              {uploading ? (
+                <>
+                  <Loader2 className="w-5 h-5 animate-spin" strokeWidth={1.5} />
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <Upload className="w-5 h-5" strokeWidth={1.5} />
+                  Upload Photos
+                </>
+              )}
+            </button>
+            {photos.length > 0 && (
+              <button
+                onClick={downloadAll}
+                className="btn-outline"
+                data-testid="download-all-btn"
+              >
+                <Download className="w-5 h-5" strokeWidth={1.5} />
+                Download All ({photos.length})
+              </button>
+            )}
+          </div>
+
+          {/* Gallery Grid */}
+          {loading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="w-8 h-8 text-[#C9A227] animate-spin" strokeWidth={1.5} />
+            </div>
+          ) : photos.length === 0 ? (
+            <div className="text-center py-12 deco-card">
+              <Camera className="w-16 h-16 text-[#C9A227]/50 mx-auto mb-4" strokeWidth={1} />
+              <p className="text-[#A3A3A3] text-lg">No memories shared yet</p>
+              <p className="text-[#A3A3A3]/70 text-sm mt-2">Be the first to upload photos from the party!</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4" data-testid="memory-gallery">
+              {photos.map((photo) => (
+                <div
+                  key={photo.id}
+                  className="group relative aspect-square overflow-hidden deco-card !p-0 cursor-pointer"
+                  onClick={() => setSelectedPhoto(photo)}
+                >
+                  <img
+                    src={`data:${photo.content_type};base64,${photo.data}`}
+                    alt={photo.filename}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDownload(photo);
+                      }}
+                      className="bg-[#C9A227] text-black p-3 rounded-none hover:bg-[#D4B23F] transition-colors"
+                    >
+                      <Download className="w-5 h-5" strokeWidth={1.5} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </DecoFrame>
+      </div>
+
+      {/* Lightbox Modal */}
+      {selectedPhoto && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setSelectedPhoto(null)}
+        >
+          <button
+            className="absolute top-6 right-6 text-white hover:text-[#C9A227] transition-colors"
+            onClick={() => setSelectedPhoto(null)}
+          >
+            <X className="w-8 h-8" strokeWidth={1.5} />
+          </button>
+          <img
+            src={`data:${selectedPhoto.content_type};base64,${selectedPhoto.data}`}
+            alt={selectedPhoto.filename}
+            className="max-w-full max-h-[85vh] object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <button
+            className="absolute bottom-6 left-1/2 -translate-x-1/2 btn-gold"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDownload(selectedPhoto);
+            }}
+          >
+            <Download className="w-5 h-5" strokeWidth={1.5} />
+            Download
+          </button>
+        </div>
+      )}
+    </section>
+  );
+};
+
 function App() {
   return (
     <div className="min-h-screen bg-[#050505]">
@@ -116,6 +313,22 @@ function App() {
           <div className="mt-12 animate-fade-in opacity-0" style={{ animationDelay: "0.5s", animationFillMode: "forwards" }}>
             <CountdownTimer />
           </div>
+
+          {/* Share Memories Button */}
+          <div className="mt-12 animate-fade-in opacity-0" style={{ animationDelay: "0.6s", animationFillMode: "forwards" }}>
+            <a
+              href="#memories"
+              className="btn-outline inline-flex items-center gap-2"
+              data-testid="share-memories-hero-btn"
+            >
+              <Camera className="w-5 h-5" strokeWidth={1.5} />
+              Share Your Memories
+            </a>
+            <p className="text-[#A3A3A3] text-sm mt-3">
+              After the party you are very welcome to share your memories with everyone else
+            </p>
+            <ChevronDown className="w-6 h-6 text-[#C9A227] mx-auto mt-4 animate-bounce" strokeWidth={1.5} />
+          </div>
         </div>
       </section>
 
@@ -138,7 +351,7 @@ function App() {
               {/* Event Info */}
               <div className="text-center md:text-left space-y-8">
                 <div>
-                  <h3 className="text-2xl sm:text-3xl font-semibold text-white mb-2">Join Us</h3>
+                  <h3 className="text-2xl sm:text-3xl font-semibold text-white mb-2">Join Me</h3>
                   <p className="text-[#A3A3A3] text-base sm:text-lg leading-relaxed">
                     For an unforgettable evening celebrating four decades of life, love, and laughter.
                   </p>
@@ -272,6 +485,9 @@ function App() {
           </div>
         </div>
       </section>
+
+      {/* Memories Gallery Section */}
+      <MemoryGallery />
 
       {/* Footer */}
       <footer className="py-12 bg-[#050505] border-t border-[#C9A227]/20">

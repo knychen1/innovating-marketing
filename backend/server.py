@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, UploadFile, File, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,9 +6,10 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
+import base64
 
 
 ROOT_DIR = Path(__file__).parent
@@ -36,6 +37,24 @@ class StatusCheck(BaseModel):
 
 class StatusCheckCreate(BaseModel):
     client_name: str
+
+class MemoryPhoto(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    filename: str
+    content_type: str
+    data: str  # Base64 encoded image data
+    uploaded_by: Optional[str] = "Guest"
+    uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class MemoryPhotoResponse(BaseModel):
+    id: str
+    filename: str
+    content_type: str
+    data: str
+    uploaded_by: str
+    uploaded_at: str
 
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
@@ -65,6 +84,54 @@ async def get_status_checks():
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
     
     return status_checks
+
+# Memory Photos Endpoints
+@api_router.post("/memories/upload")
+async def upload_memory_photo(file: UploadFile = File(...), uploaded_by: str = "Guest"):
+    # Validate file type
+    allowed_types = ["image/jpeg", "image/png", "image/gif", "image/webp"]
+    if file.content_type not in allowed_types:
+        raise HTTPException(status_code=400, detail="File type not allowed. Please upload JPEG, PNG, GIF, or WebP.")
+    
+    # Read and encode file
+    content = await file.read()
+    
+    # Limit file size to 10MB
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large. Maximum size is 10MB.")
+    
+    base64_data = base64.b64encode(content).decode('utf-8')
+    
+    photo = MemoryPhoto(
+        filename=file.filename,
+        content_type=file.content_type,
+        data=base64_data,
+        uploaded_by=uploaded_by
+    )
+    
+    doc = photo.model_dump()
+    doc['uploaded_at'] = doc['uploaded_at'].isoformat()
+    
+    await db.memory_photos.insert_one(doc)
+    
+    return {"id": photo.id, "filename": photo.filename, "message": "Photo uploaded successfully"}
+
+@api_router.get("/memories", response_model=List[MemoryPhotoResponse])
+async def get_memory_photos():
+    photos = await db.memory_photos.find({}, {"_id": 0}).sort("uploaded_at", -1).to_list(100)
+    
+    for photo in photos:
+        if isinstance(photo['uploaded_at'], datetime):
+            photo['uploaded_at'] = photo['uploaded_at'].isoformat()
+    
+    return photos
+
+@api_router.delete("/memories/{photo_id}")
+async def delete_memory_photo(photo_id: str):
+    result = await db.memory_photos.delete_one({"id": photo_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Photo not found")
+    return {"message": "Photo deleted successfully"}
 
 # Include the router in the main app
 app.include_router(api_router)
