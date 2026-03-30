@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import "@/App.css";
-import { MapPin, Calendar, Clock, Shirt, ExternalLink, MessageCircle, X, Check, Camera, Download, Upload, ChevronDown, Loader2 } from "lucide-react";
+import { MapPin, Calendar, Clock, Shirt, ExternalLink, MessageCircle, X, Check, Camera, Download, Upload, ChevronDown, Loader2, Trash2, Play } from "lucide-react";
 import axios from "axios";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
@@ -89,6 +89,9 @@ const MemoryGallery = () => {
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+  const [deleteId, setDeleteId] = useState(null);
+  const [adminPassword, setAdminPassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const fileInputRef = useRef(null);
 
   const fetchPhotos = async () => {
@@ -122,7 +125,7 @@ const MemoryGallery = () => {
           headers: { "Content-Type": "multipart/form-data" },
         });
       } catch (error) {
-        console.error("Error uploading photo:", error);
+        console.error("Error uploading file:", error);
         alert(`Failed to upload ${file.name}. Please try again.`);
       }
     }
@@ -130,6 +133,20 @@ const MemoryGallery = () => {
     setUploading(false);
     fetchPhotos();
     if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleDelete = async () => {
+    if (!deleteId || !adminPassword) return;
+    
+    try {
+      await axios.delete(`${API}/memories/${deleteId}?password=${encodeURIComponent(adminPassword)}`);
+      setDeleteId(null);
+      setAdminPassword("");
+      setDeleteError("");
+      fetchPhotos();
+    } catch (error) {
+      setDeleteError("Invalid admin password");
+    }
   };
 
   const handleDownload = (photo) => {
@@ -146,6 +163,8 @@ const MemoryGallery = () => {
       setTimeout(() => handleDownload(photo), index * 200);
     });
   };
+
+  const isVideo = (contentType) => contentType?.startsWith("video/");
 
   return (
     <section id="memories" className="py-24 sm:py-32 bg-[#0a0a0a] relative">
@@ -165,7 +184,7 @@ const MemoryGallery = () => {
               type="file"
               ref={fileInputRef}
               onChange={handleUpload}
-              accept="image/jpeg,image/png,image/gif,image/webp"
+              accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm"
               multiple
               className="hidden"
               data-testid="memory-upload-input"
@@ -184,7 +203,7 @@ const MemoryGallery = () => {
               ) : (
                 <>
                   <Upload className="w-5 h-5" strokeWidth={1.5} />
-                  Upload Photos
+                  Upload Photos & Videos
                 </>
               )}
             </button>
@@ -209,7 +228,7 @@ const MemoryGallery = () => {
             <div className="text-center py-12 deco-card">
               <Camera className="w-16 h-16 text-[#C9A227]/50 mx-auto mb-4" strokeWidth={1} />
               <p className="text-[#A3A3A3] text-lg">No memories shared yet</p>
-              <p className="text-[#A3A3A3]/70 text-sm mt-2">Be the first to upload photos from the party!</p>
+              <p className="text-[#A3A3A3]/70 text-sm mt-2">Be the first to upload photos or videos from the party!</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4" data-testid="memory-gallery">
@@ -219,12 +238,25 @@ const MemoryGallery = () => {
                   className="group relative aspect-square overflow-hidden deco-card !p-0 cursor-pointer"
                   onClick={() => setSelectedPhoto(photo)}
                 >
-                  <img
-                    src={`data:${photo.content_type};base64,${photo.data}`}
-                    alt={photo.filename}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-300 flex items-center justify-center opacity-0 group-hover:opacity-100">
+                  {isVideo(photo.content_type) ? (
+                    <div className="w-full h-full bg-[#1a1a1a] flex items-center justify-center">
+                      <video
+                        src={`data:${photo.content_type};base64,${photo.data}`}
+                        className="w-full h-full object-cover"
+                        muted
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Play className="w-12 h-12 text-[#C9A227]" fill="#C9A227" strokeWidth={0} />
+                      </div>
+                    </div>
+                  ) : (
+                    <img
+                      src={`data:${photo.content_type};base64,${photo.data}`}
+                      alt={photo.filename}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-300 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -234,6 +266,17 @@ const MemoryGallery = () => {
                     >
                       <Download className="w-5 h-5" strokeWidth={1.5} />
                     </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteId(photo.id);
+                        setDeleteError("");
+                      }}
+                      className="bg-red-600 text-white p-3 rounded-none hover:bg-red-700 transition-colors"
+                      data-testid="delete-btn"
+                    >
+                      <Trash2 className="w-5 h-5" strokeWidth={1.5} />
+                    </button>
                   </div>
                 </div>
               ))}
@@ -241,6 +284,46 @@ const MemoryGallery = () => {
           )}
         </DecoFrame>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {deleteId && (
+        <div
+          className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4"
+          onClick={() => { setDeleteId(null); setAdminPassword(""); setDeleteError(""); }}
+        >
+          <div
+            className="deco-card max-w-md w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-semibold text-white mb-4">Admin Delete</h3>
+            <p className="text-[#A3A3A3] mb-4">Enter admin password to delete this file:</p>
+            <input
+              type="password"
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+              placeholder="Admin password"
+              className="w-full bg-[#1a1a1a] border border-[#C9A227]/30 text-white px-4 py-3 mb-2 focus:outline-none focus:border-[#C9A227]"
+              data-testid="admin-password-input"
+            />
+            {deleteError && <p className="text-red-500 text-sm mb-4">{deleteError}</p>}
+            <div className="flex gap-4 mt-4">
+              <button
+                onClick={() => { setDeleteId(null); setAdminPassword(""); setDeleteError(""); }}
+                className="btn-outline flex-1"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDelete}
+                className="bg-red-600 text-white px-6 py-3 font-semibold uppercase tracking-wide hover:bg-red-700 transition-colors flex-1"
+                data-testid="confirm-delete-btn"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Lightbox Modal */}
       {selectedPhoto && (
@@ -254,12 +337,22 @@ const MemoryGallery = () => {
           >
             <X className="w-8 h-8" strokeWidth={1.5} />
           </button>
-          <img
-            src={`data:${selectedPhoto.content_type};base64,${selectedPhoto.data}`}
-            alt={selectedPhoto.filename}
-            className="max-w-full max-h-[85vh] object-contain"
-            onClick={(e) => e.stopPropagation()}
-          />
+          {isVideo(selectedPhoto.content_type) ? (
+            <video
+              src={`data:${selectedPhoto.content_type};base64,${selectedPhoto.data}`}
+              className="max-w-full max-h-[85vh]"
+              controls
+              autoPlay
+              onClick={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <img
+              src={`data:${selectedPhoto.content_type};base64,${selectedPhoto.data}`}
+              alt={selectedPhoto.filename}
+              className="max-w-full max-h-[85vh] object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+          )}
           <button
             className="absolute bottom-6 left-1/2 -translate-x-1/2 btn-gold"
             onClick={(e) => {
