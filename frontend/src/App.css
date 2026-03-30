@@ -26,7 +26,7 @@
 .deco-diamond {
   width: 12px;
   height: 12px;
-  background: var(--primary);
+  background: #C9A227;
   transform: rotate(45deg);
 }
 
@@ -37,7 +37,7 @@
   justify-content: center;
   gap: 0.5rem;
   padding: 1rem 2rem;
-  background-color: var(--primary);
+  background-color: #C9A227;
   color: var(--background);
   font-family: 'Outfit', sans-serif;
   font-weight: 600;
@@ -51,9 +51,9 @@
 }
 
 .btn-gold:hover {
-  background-color: var(--primary-hover);
+  background-color: #D4B23F;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
+  box-shadow: 0 8px 25px rgba(201, 162, 39, 0.3);
 }
 
 .btn-outline {
@@ -63,20 +63,20 @@
   gap: 0.5rem;
   padding: 1rem 2rem;
   background-color: transparent;
-  color: var(--primary);
+  color: #C9A227;
   font-family: 'Outfit', sans-serif;
   font-weight: 600;
   font-size: 0.875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   text-decoration: none;
-  border: 1px solid var(--primary);
+  border: 1px solid #C9A227;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .btn-outline:hover {
-  background-color: rgba(212, 175, 55, 0.1);
+  background-color: rgba(201, 162, 39, 0.1);
   transform: translateY(-2px);
 }
 
@@ -84,7 +84,7 @@
 .deco-card {
   position: relative;
   background: var(--surface);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(201, 162, 39, 0.2);
   padding: 2rem;
 }
 
@@ -95,14 +95,14 @@
   left: 8px;
   right: 8px;
   bottom: 8px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(201, 162, 39, 0.2);
   pointer-events: none;
 }
 
 /* Photo Frame Style */
 .photo-frame {
   position: relative;
-  border: 3px solid var(--primary);
+  border: 3px solid #C9A227;
   padding: 8px;
   background: var(--surface);
 }
@@ -114,7 +114,7 @@
   left: -8px;
   right: -8px;
   bottom: -8px;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid rgba(201, 162, 39, 0.2);
   pointer-events: none;
 }
 

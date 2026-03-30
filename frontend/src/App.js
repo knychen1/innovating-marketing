@@ -71,10 +71,10 @@ const DecoDivider = () => (
 // Art Deco Corner Frame
 const DecoFrame = ({ children }) => (
   <div className="relative p-8 sm:p-12">
-    <div className="deco-corner deco-corner-tl border-[#D4AF37]" />
-    <div className="deco-corner deco-corner-tr border-[#D4AF37]" />
-    <div className="deco-corner deco-corner-bl border-[#D4AF37]" />
-    <div className="deco-corner deco-corner-br border-[#D4AF37]" />
+    <div className="deco-corner deco-corner-tl border-[#C9A227]" />
+    <div className="deco-corner deco-corner-tr border-[#C9A227]" />
+    <div className="deco-corner deco-corner-bl border-[#C9A227]" />
+    <div className="deco-corner deco-corner-br border-[#C9A227]" />
     {children}
   </div>
 );
@@ -87,7 +87,7 @@ function App() {
         <div className="absolute inset-0 bg-black/70" />
         <div className="relative z-10 text-center px-6 py-16 max-w-4xl mx-auto">
           <div className="animate-fade-in opacity-0" style={{ animationDelay: "0.1s", animationFillMode: "forwards" }}>
-            <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4">
+            <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#C9A227] mb-4">
               You Are Cordially Invited To
             </p>
           </div>
@@ -108,7 +108,7 @@ function App() {
             <p className="text-xl sm:text-2xl lg:text-3xl font-light text-white mb-2">
               Celebrating
             </p>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#D4AF37]">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#C9A227]">
               Marco's 40<sup className="text-lg">th</sup> Birthday
             </h2>
           </div>
@@ -146,25 +146,25 @@ function App() {
 
                 <div className="space-y-6">
                   <div className="flex items-start gap-4">
-                    <Calendar className="w-6 h-6 text-[#D4AF37] flex-shrink-0 mt-1" strokeWidth={1.5} />
+                    <Calendar className="w-6 h-6 text-[#C9A227] flex-shrink-0 mt-1" strokeWidth={1.5} />
                     <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-[#D4AF37] mb-1">Date</p>
+                      <p className="text-xs uppercase tracking-[0.2em] text-[#C9A227] mb-1">Date</p>
                       <p className="text-white text-lg sm:text-xl">Saturday, August 22<sup>nd</sup>, 2026</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-4">
-                    <Clock className="w-6 h-6 text-[#D4AF37] flex-shrink-0 mt-1" strokeWidth={1.5} />
+                    <Clock className="w-6 h-6 text-[#C9A227] flex-shrink-0 mt-1" strokeWidth={1.5} />
                     <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-[#D4AF37] mb-1">Time</p>
+                      <p className="text-xs uppercase tracking-[0.2em] text-[#C9A227] mb-1">Time</p>
                       <p className="text-white text-lg sm:text-xl">From 8 PM onwards</p>
                     </div>
                   </div>
 
                   <div className="flex items-start gap-4">
-                    <Shirt className="w-6 h-6 text-[#D4AF37] flex-shrink-0 mt-1" strokeWidth={1.5} />
+                    <Shirt className="w-6 h-6 text-[#C9A227] flex-shrink-0 mt-1" strokeWidth={1.5} />
                     <div>
-                      <p className="text-xs uppercase tracking-[0.2em] text-[#D4AF37] mb-1">Dress Code</p>
+                      <p className="text-xs uppercase tracking-[0.2em] text-[#C9A227] mb-1">Dress Code</p>
                       <p className="text-white text-lg sm:text-xl">Nude or All Black Everything</p>
                     </div>
                   </div>
@@ -175,14 +175,57 @@ function App() {
         </div>
       </section>
 
-      {/* Location Section */}
+      {/* RSVP Section */}
       <section className="py-24 sm:py-32 bg-[#0a0a0a] relative">
+        <div className="max-w-4xl mx-auto px-6">
+          <DecoFrame>
+            <div className="text-center">
+            <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#C9A227] mb-4">Kindly Respond</p>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white mb-4">R.S.V.P</h2>
+              <p className="text-[#A3A3A3] text-base sm:text-lg mb-8">
+                Please let us know if you can make it by responding via WhatsApp
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a
+                  data-testid="rsvp-confirm"
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("I will attend Marco's 40th birthday!")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-gold w-full sm:w-auto"
+                >
+                  <Check className="w-5 h-5" strokeWidth={1.5} />
+                  I'll Be There
+                </a>
+                <a
+                  data-testid="rsvp-decline"
+                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Unfortunately, I cannot make it to Marco's 40th birthday.")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-outline w-full sm:w-auto"
+                >
+                  <X className="w-5 h-5" strokeWidth={1.5} />
+                  Can't Make It
+                </a>
+              </div>
+
+              <div className="mt-8 flex items-center justify-center gap-2 text-[#A3A3A3]">
+                <MessageCircle className="w-5 h-5 text-[#C9A227]" strokeWidth={1.5} />
+                <span className="text-sm">+852 6590 1808</span>
+              </div>
+            </div>
+          </DecoFrame>
+        </div>
+      </section>
+
+      {/* Location Section */}
+      <section className="py-24 sm:py-32 bg-[#050505] relative">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-12">
-            <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4">The Venue</p>
+            <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#C9A227] mb-4">The Venue</p>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white mb-4">Soulmate Bar</h2>
             <div className="flex items-center justify-center gap-2 text-[#A3A3A3]">
-              <MapPin className="w-5 h-5 text-[#D4AF37]" strokeWidth={1.5} />
+              <MapPin className="w-5 h-5 text-[#C9A227]" strokeWidth={1.5} />
               <p className="text-base sm:text-lg">{LOCATION_ADDRESS}</p>
             </div>
           </div>
@@ -230,56 +273,13 @@ function App() {
         </div>
       </section>
 
-      {/* RSVP Section */}
-      <section className="py-24 sm:py-32 bg-[#050505] relative">
-        <div className="max-w-4xl mx-auto px-6">
-          <DecoFrame>
-            <div className="text-center">
-              <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#D4AF37] mb-4">Kindly Respond</p>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-white mb-4">R.S.V.P</h2>
-              <p className="text-[#A3A3A3] text-base sm:text-lg mb-8">
-                Please let us know if you can make it by responding via WhatsApp
-              </p>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a
-                  data-testid="rsvp-confirm"
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("I will attend Marco's 40th birthday!")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-gold w-full sm:w-auto"
-                >
-                  <Check className="w-5 h-5" strokeWidth={1.5} />
-                  I'll Be There
-                </a>
-                <a
-                  data-testid="rsvp-decline"
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Unfortunately, I cannot make it to Marco's 40th birthday.")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-outline w-full sm:w-auto"
-                >
-                  <X className="w-5 h-5" strokeWidth={1.5} />
-                  Can't Make It
-                </a>
-              </div>
-
-              <div className="mt-8 flex items-center justify-center gap-2 text-[#A3A3A3]">
-                <MessageCircle className="w-5 h-5 text-[#D4AF37]" strokeWidth={1.5} />
-                <span className="text-sm">+852 6590 1808</span>
-              </div>
-            </div>
-          </DecoFrame>
-        </div>
-      </section>
-
       {/* Footer */}
-      <footer className="py-12 bg-[#050505] border-t border-[#D4AF37]/20">
+      <footer className="py-12 bg-[#050505] border-t border-[#C9A227]/20">
         <div className="max-w-6xl mx-auto px-6 text-center">
           <div className="deco-divider mb-6">
             <div className="deco-diamond" />
           </div>
-          <p className="text-[#D4AF37] text-lg sm:text-xl font-semibold mb-2">
+          <p className="text-[#C9A227] text-lg sm:text-xl font-semibold mb-2">
             Marco's 40th Birthday
           </p>
           <p className="text-[#A3A3A3] text-sm">

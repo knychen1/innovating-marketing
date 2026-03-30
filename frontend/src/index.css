@@ -8,13 +8,13 @@
   --background: #050505;
   --surface: #121212;
   --surface-glass: rgba(10, 10, 10, 0.6);
-  --primary: #D4AF37;
-  --primary-hover: #E5C158;
-  --secondary: #F3E5AB;
+  --primary: #C9A227;
+  --primary-hover: #D4B23F;
+  --secondary: #E8D48B;
   --text-primary: #FFFFFF;
   --text-secondary: #A3A3A3;
-  --border-subtle: rgba(212, 175, 55, 0.2);
-  --border-strong: rgba(212, 175, 55, 0.6);
+  --border-subtle: rgba(201, 162, 39, 0.2);
+  --border-strong: rgba(201, 162, 39, 0.6);
 }
 
 * {
@@ -49,11 +49,11 @@ h1, h2, h3, h4, h5, h6 {
 .gold-shimmer {
   background: linear-gradient(
     90deg,
-    var(--primary) 0%,
-    var(--secondary) 25%,
-    var(--primary) 50%,
-    var(--secondary) 75%,
-    var(--primary) 100%
+    #C9A227 0%,
+    #E8D48B 25%,
+    #C9A227 50%,
+    #E8D48B 75%,
+    #C9A227 100%
   );
   background-size: 200% 100%;
   -webkit-background-clip: text;
@@ -78,7 +78,7 @@ h1, h2, h3, h4, h5, h6 {
   font-family: 'Playfair Display', serif;
   font-size: 3rem;
   font-weight: 700;
-  color: var(--primary);
+  color: #C9A227;
   line-height: 1;
 }
 
