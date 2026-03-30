@@ -1,16 +1,25 @@
-/* Art Deco Pattern Background */
-.hero-bg {
-  background-image: url('https://static.prod-images.emergentagent.com/jobs/4b6e1425-7639-4a34-9d6b-162c35ca7357/images/1bca1f4994d8c684c0e1be36aca7411067aae6dba08c2521fe4842e3d187aa4a.png');
+/* Full-page gold particle background */
+.particles-bg {
+  background-image: url('https://static.prod-images.emergentagent.com/jobs/4b6e1425-7639-4a34-9d6b-162c35ca7357/images/d9e0042215c8f8cd78f411c3c377f9732847e74b989d0e5b1906e0021ef6037c.png');
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
+  background-repeat: repeat-y;
 }
 
-/* Disable fixed attachment on mobile to prevent pixelation */
 @media (min-width: 769px) {
-  .hero-bg {
+  .particles-bg {
     background-attachment: fixed;
+    background-repeat: no-repeat;
   }
+}
+
+/* Section overlays to let particles show through */
+.section-overlay {
+  background: rgba(5, 5, 5, 0.82);
+}
+
+.section-overlay-alt {
+  background: rgba(10, 10, 10, 0.82);
 }
 
 /* Art Deco Geometric Divider */

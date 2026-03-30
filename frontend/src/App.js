@@ -190,7 +190,7 @@ const MemoryGallery = () => {
   const isVideo = (contentType) => contentType?.startsWith("video/");
 
   return (
-    <section id="memories" className="py-24 sm:py-32 bg-[#0a0a0a] relative">
+    <section id="memories" className="py-24 sm:py-32 section-overlay-alt relative">
       <div className="max-w-6xl mx-auto px-6">
         <DecoFrame>
           <div className="text-center mb-12">
@@ -458,10 +458,10 @@ const MemoryGallery = () => {
 
 function App() {
   return (
-    <div className="min-h-screen bg-[#050505]">
+    <div className="min-h-screen particles-bg">
       {/* Hero Section */}
-      <section className="hero-bg min-h-screen flex items-center justify-center relative">
-        <div className="absolute inset-0 bg-black/70" />
+      <section className="min-h-screen flex items-center justify-center relative">
+        <div className="absolute inset-0 bg-black/50" />
         <div className="relative z-10 text-center px-6 py-16 max-w-4xl mx-auto">
           <div className="animate-fade-in opacity-0" style={{ animationDelay: "0.1s", animationFillMode: "forwards" }}>
             <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#C9A227] mb-4">
@@ -513,7 +513,7 @@ function App() {
       </section>
 
       {/* Event Details Section */}
-      <section className="py-24 sm:py-32 bg-[#050505] relative">
+      <section className="py-24 sm:py-32 section-overlay relative">
         <div className="max-w-6xl mx-auto px-6">
           <DecoFrame>
             <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -569,7 +569,7 @@ function App() {
       </section>
 
       {/* RSVP Section */}
-      <section className="py-24 sm:py-32 bg-[#0a0a0a] relative">
+      <section className="py-24 sm:py-32 section-overlay-alt relative">
         <div className="max-w-4xl mx-auto px-6">
           <DecoFrame>
             <div className="text-center">
@@ -612,7 +612,7 @@ function App() {
       </section>
 
       {/* Location Section */}
-      <section className="py-24 sm:py-32 bg-[#050505] relative">
+      <section className="py-24 sm:py-32 section-overlay relative">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-12">
             <p className="text-xs sm:text-sm uppercase tracking-[0.3em] text-[#C9A227] mb-4">The Venue</p>
@@ -670,7 +670,7 @@ function App() {
       <MemoryGallery />
 
       {/* Footer */}
-      <footer className="py-12 bg-[#050505] border-t border-[#C9A227]/20">
+      <footer className="py-12 section-overlay border-t border-[#C9A227]/20">
         <div className="max-w-6xl mx-auto px-6 text-center">
           <div className="deco-divider mb-6">
             <div className="deco-diamond" />
