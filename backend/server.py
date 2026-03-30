@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, UploadFile, File, HTTPException
+from fastapi import FastAPI, APIRouter, UploadFile, File, Form, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -45,6 +45,7 @@ class MemoryPhoto(BaseModel):
     filename: str
     content_type: str
     data: str  # Base64 encoded image data
+    description: Optional[str] = ""
     uploaded_by: Optional[str] = "Guest"
     uploaded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -53,6 +54,7 @@ class MemoryPhotoResponse(BaseModel):
     filename: str
     content_type: str
     data: str
+    description: str
     uploaded_by: str
     uploaded_at: str
 
@@ -89,7 +91,7 @@ async def get_status_checks():
 ADMIN_PASSWORD = "marco40"  # Simple admin password for deletion
 
 @api_router.post("/memories/upload")
-async def upload_memory_photo(file: UploadFile = File(...), uploaded_by: str = "Guest"):
+async def upload_memory_photo(file: UploadFile = File(...), uploaded_by: str = Form("Guest"), description: str = Form("")):
     # Validate file type - images and videos
     allowed_types = ["image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4", "video/quicktime", "video/webm"]
     if file.content_type not in allowed_types:
@@ -110,6 +112,7 @@ async def upload_memory_photo(file: UploadFile = File(...), uploaded_by: str = "
         filename=file.filename,
         content_type=file.content_type,
         data=base64_data,
+        description=description,
         uploaded_by=uploaded_by
     )
     
@@ -127,6 +130,11 @@ async def get_memory_photos():
     for photo in photos:
         if isinstance(photo['uploaded_at'], datetime):
             photo['uploaded_at'] = photo['uploaded_at'].isoformat()
+        # Ensure optional fields exist for older photos
+        if 'description' not in photo:
+            photo['description'] = ""
+        if 'uploaded_by' not in photo:
+            photo['uploaded_by'] = "Guest"
     
     return photos
 

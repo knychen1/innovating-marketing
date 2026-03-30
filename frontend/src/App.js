@@ -92,6 +92,8 @@ const MemoryGallery = () => {
   const [deleteId, setDeleteId] = useState(null);
   const [adminPassword, setAdminPassword] = useState("");
   const [deleteError, setDeleteError] = useState("");
+  const [pendingFiles, setPendingFiles] = useState([]);
+  const [descriptions, setDescriptions] = useState({});
   const fileInputRef = useRef(null);
 
   const fetchPhotos = async () => {
@@ -109,16 +111,29 @@ const MemoryGallery = () => {
     fetchPhotos();
   }, []);
 
-  const handleUpload = async (event) => {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
+  const handleFileSelect = (event) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
+    
+    setPendingFiles(files);
+    const newDescriptions = {};
+    files.forEach((file, index) => {
+      newDescriptions[index] = "";
+    });
+    setDescriptions(newDescriptions);
+  };
+
+  const handleUpload = async () => {
+    if (pendingFiles.length === 0) return;
 
     setUploading(true);
     
-    for (const file of files) {
+    for (let i = 0; i < pendingFiles.length; i++) {
+      const file = pendingFiles[i];
       const formData = new FormData();
       formData.append("file", file);
       formData.append("uploaded_by", "Guest");
+      formData.append("description", descriptions[i] || "");
 
       try {
         await axios.post(`${API}/memories/upload`, formData, {
@@ -131,7 +146,15 @@ const MemoryGallery = () => {
     }
 
     setUploading(false);
+    setPendingFiles([]);
+    setDescriptions({});
     fetchPhotos();
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const cancelUpload = () => {
+    setPendingFiles([]);
+    setDescriptions({});
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -179,43 +202,91 @@ const MemoryGallery = () => {
           </div>
 
           {/* Upload Section */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+          <div className="flex flex-col items-center gap-4 mb-12">
             <input
               type="file"
               ref={fileInputRef}
-              onChange={handleUpload}
+              onChange={handleFileSelect}
               accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm"
               multiple
               className="hidden"
               data-testid="memory-upload-input"
             />
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploading}
-              className="btn-gold"
-              data-testid="memory-upload-btn"
-            >
-              {uploading ? (
-                <>
-                  <Loader2 className="w-5 h-5 animate-spin" strokeWidth={1.5} />
-                  Uploading...
-                </>
-              ) : (
-                <>
+            
+            {pendingFiles.length === 0 ? (
+              <div className="flex flex-col sm:flex-row items-center gap-4">
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="btn-gold"
+                  data-testid="memory-upload-btn"
+                >
                   <Upload className="w-5 h-5" strokeWidth={1.5} />
                   Upload Photos & Videos
-                </>
-              )}
-            </button>
-            {photos.length > 0 && (
-              <button
-                onClick={downloadAll}
-                className="btn-outline"
-                data-testid="download-all-btn"
-              >
-                <Download className="w-5 h-5" strokeWidth={1.5} />
-                Download All ({photos.length})
-              </button>
+                </button>
+                {photos.length > 0 && (
+                  <button
+                    onClick={downloadAll}
+                    className="btn-outline"
+                    data-testid="download-all-btn"
+                  >
+                    <Download className="w-5 h-5" strokeWidth={1.5} />
+                    Download All ({photos.length})
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="w-full max-w-2xl deco-card">
+                <h3 className="text-lg font-semibold text-white mb-4">Add descriptions (optional)</h3>
+                <div className="space-y-4 max-h-64 overflow-y-auto mb-4">
+                  {pendingFiles.map((file, index) => (
+                    <div key={index} className="flex items-center gap-4">
+                      <div className="w-16 h-16 bg-[#1a1a1a] flex-shrink-0 flex items-center justify-center overflow-hidden">
+                        {file.type.startsWith("video/") ? (
+                          <Play className="w-6 h-6 text-[#C9A227]" strokeWidth={1.5} />
+                        ) : (
+                          <img
+                            src={URL.createObjectURL(file)}
+                            alt={file.name}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-white text-sm truncate mb-1">{file.name}</p>
+                        <input
+                          type="text"
+                          value={descriptions[index] || ""}
+                          onChange={(e) => setDescriptions({...descriptions, [index]: e.target.value})}
+                          placeholder="Add a description..."
+                          className="w-full bg-[#1a1a1a] border border-[#C9A227]/30 text-white text-sm px-3 py-2 focus:outline-none focus:border-[#C9A227]"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-4">
+                  <button onClick={cancelUpload} className="btn-outline flex-1">
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleUpload}
+                    disabled={uploading}
+                    className="btn-gold flex-1"
+                  >
+                    {uploading ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" strokeWidth={1.5} />
+                        Uploading...
+                      </>
+                    ) : (
+                      <>
+                        <Upload className="w-5 h-5" strokeWidth={1.5} />
+                        Upload {pendingFiles.length} file{pendingFiles.length > 1 ? 's' : ''}
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             )}
           </div>
 
@@ -245,7 +316,7 @@ const MemoryGallery = () => {
                         className="w-full h-full object-cover"
                         muted
                       />
-                      <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                         <Play className="w-12 h-12 text-[#C9A227]" fill="#C9A227" strokeWidth={0} />
                       </div>
                     </div>
@@ -256,27 +327,36 @@ const MemoryGallery = () => {
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
                   )}
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-300 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDownload(photo);
-                      }}
-                      className="bg-[#C9A227] text-black p-3 rounded-none hover:bg-[#D4B23F] transition-colors"
-                    >
-                      <Download className="w-5 h-5" strokeWidth={1.5} />
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDeleteId(photo.id);
-                        setDeleteError("");
-                      }}
-                      className="bg-red-600 text-white p-3 rounded-none hover:bg-red-700 transition-colors"
-                      data-testid="delete-btn"
-                    >
-                      <Trash2 className="w-5 h-5" strokeWidth={1.5} />
-                    </button>
+                  {/* Hover overlay with buttons */}
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/60 transition-all duration-300 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
+                    <div className="flex gap-2 mb-2">
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDownload(photo);
+                        }}
+                        className="bg-[#C9A227] text-black p-3 rounded-none hover:bg-[#D4B23F] transition-colors"
+                      >
+                        <Download className="w-5 h-5" strokeWidth={1.5} />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setDeleteId(photo.id);
+                          setDeleteError("");
+                        }}
+                        className="bg-red-600 text-white p-3 rounded-none hover:bg-red-700 transition-colors"
+                        data-testid="delete-btn"
+                      >
+                        <Trash2 className="w-5 h-5" strokeWidth={1.5} />
+                      </button>
+                    </div>
+                    {/* Description on hover */}
+                    {photo.description && (
+                      <p className="text-white text-xs text-center px-2 max-w-full truncate">
+                        {photo.description}
+                      </p>
+                    )}
                   </div>
                 </div>
               ))}
@@ -337,22 +417,29 @@ const MemoryGallery = () => {
           >
             <X className="w-8 h-8" strokeWidth={1.5} />
           </button>
-          {isVideo(selectedPhoto.content_type) ? (
-            <video
-              src={`data:${selectedPhoto.content_type};base64,${selectedPhoto.data}`}
-              className="max-w-full max-h-[85vh]"
-              controls
-              autoPlay
-              onClick={(e) => e.stopPropagation()}
-            />
-          ) : (
-            <img
-              src={`data:${selectedPhoto.content_type};base64,${selectedPhoto.data}`}
-              alt={selectedPhoto.filename}
-              className="max-w-full max-h-[85vh] object-contain"
-              onClick={(e) => e.stopPropagation()}
-            />
-          )}
+          <div className="flex flex-col items-center max-w-full max-h-[85vh]">
+            {isVideo(selectedPhoto.content_type) ? (
+              <video
+                src={`data:${selectedPhoto.content_type};base64,${selectedPhoto.data}`}
+                className="max-w-full max-h-[75vh]"
+                controls
+                autoPlay
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <img
+                src={`data:${selectedPhoto.content_type};base64,${selectedPhoto.data}`}
+                alt={selectedPhoto.filename}
+                className="max-w-full max-h-[75vh] object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
+            )}
+            {selectedPhoto.description && (
+              <p className="text-[#A3A3A3] text-sm mt-4 text-center max-w-lg">
+                {selectedPhoto.description}
+              </p>
+            )}
+          </div>
           <button
             className="absolute bottom-6 left-1/2 -translate-x-1/2 btn-gold"
             onClick={(e) => {
