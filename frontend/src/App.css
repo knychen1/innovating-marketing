@@ -1,9 +1,16 @@
 /* Art Deco Pattern Background */
 .hero-bg {
-  background-image: url('https://static.prod-images.emergentagent.com/jobs/4b6e1425-7639-4a34-9d6b-162c35ca7357/images/58a878b225e2e34b0f9f72660faaa8985b326fcf376a8d0eb7bce7f104699a14.png');
+  background-image: url('https://static.prod-images.emergentagent.com/jobs/4b6e1425-7639-4a34-9d6b-162c35ca7357/images/1bca1f4994d8c684c0e1be36aca7411067aae6dba08c2521fe4842e3d187aa4a.png');
   background-size: cover;
   background-position: center;
-  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* Disable fixed attachment on mobile to prevent pixelation */
+@media (min-width: 769px) {
+  .hero-bg {
+    background-attachment: fixed;
+  }
 }
 
 /* Art Deco Geometric Divider */
